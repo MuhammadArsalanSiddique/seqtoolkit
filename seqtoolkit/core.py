@@ -115,3 +115,19 @@ def find_motif(seq, motif):
     if not m:
         raise ValueError("empty motif")
     return [i for i in range(len(s) - len(m) + 1) if s.startswith(m, i)]
+
+def hamming_distance(seq1, seq2):
+    """Return the Hamming distance between two equal-length sequences.
+
+    Comparison is case-insensitive. Raises ValueError when the
+    sequences have different lengths.
+
+    >>> hamming_distance("ACGT", "AGGT")
+    1
+    >>> hamming_distance("ACGT", "acgt")
+    0
+    """
+    s1, s2 = _clean(seq1), _clean(seq2)
+    if len(s1) != len(s2):
+        raise ValueError("sequences must have the same length")
+    return sum(1 for a, b in zip(s1, s2) if a != b)

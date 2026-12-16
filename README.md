@@ -20,7 +20,7 @@ cd seqtoolkit && pip install .
 ## Usage
 
 ```python
-from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, find_motif
+from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, find_motif, hamming_distance
 
 gc_content("ATGC")                 # 0.5
 reverse_complement("ATGC")         # 'GCAT'
@@ -29,6 +29,7 @@ translate("ATGGCTTAA")             # 'MA*'
 kmer_counts("ATAT", 2)             # {'AT': 2, 'TA': 1}
 parse_fasta(">s1\nATGC\n")        # [('s1', 'ATGC')]
 find_motif("ATATAT", "ATAT")       # [0, 2]
+hamming_distance("ACGT", "AGGT")  # 1
 ```
 
 ## Run tests
