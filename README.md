@@ -4,20 +4,34 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Small, dependency-free Python utilities for DNA/RNA sequences — built for
-students learning bioinformatics. Pure Python, no installs needed beyond
-Python 3.9+.
+**A small, dependency-free Python toolkit for DNA/RNA sequence analysis** —
+GC content, reverse complement, transcription, translation, k-mer counting,
+FASTA parsing, and motif search in plain, readable Python.
+
+Built for students learning bioinformatics and computational biology: the
+whole library is one short module you can read end to end, and it needs
+nothing beyond Python 3.9+.
+
+## Features
+
+- **GC content** — `gc_content(seq)`
+- **Reverse complement** — `reverse_complement(seq)` (DNA and RNA)
+- **Transcription** — `transcribe(seq)` (DNA to RNA)
+- **Translation** — `translate(seq)` using the standard codon table
+- **K-mer counting** — `kmer_counts(seq, k)`
+- **FASTA parsing** — `parse_fasta(text)`
+- **Motif search** — `find_motif(seq, motif)`, including overlapping matches
 
 ## Install
 
+seqtoolkit is not on PyPI yet, so install it from source:
+
 ```bash
-pip install seqtoolkit   # once published to PyPI
-# or from source:
 git clone https://github.com/MuhammadArsalanSiddique/seqtoolkit.git
 cd seqtoolkit && pip install .
 ```
 
-## Usage
+## Quick start: DNA/RNA sequence analysis in Python
 
 ```python
 from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, find_motif
@@ -31,7 +45,7 @@ parse_fasta(">s1\nATGC\n")        # [('s1', 'ATGC')]
 find_motif("ATATAT", "ATAT")       # [0, 2]
 ```
 
-## Run tests
+## Run the tests
 
 ```bash
 python -m unittest discover -s tests -v
@@ -42,13 +56,19 @@ python -m unittest discover -s tests -v
 - [ ] FASTQ parsing
 - [ ] ORF (open reading frame) finder
 - [ ] Hamming distance and simple alignment scoring
+- [ ] DNA melting temperature estimate
 - [ ] Command-line interface (`seqtoolkit gc file.fasta`)
 - [ ] Publish to PyPI
 
 ## Contributing
 
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Look for
-issues labelled **good first issue**.
+Contributions are welcome — first-time contributors especially! This is a
+beginner-friendly project with deliberately small, well-scoped issues.
+
+1. Pick a [**good first issue**](https://github.com/MuhammadArsalanSiddique/seqtoolkit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+2. Comment on it to claim it.
+3. Follow [CONTRIBUTING.md](CONTRIBUTING.md) to fork, run the tests, and
+   open a pull request.
 
 ## License
 
