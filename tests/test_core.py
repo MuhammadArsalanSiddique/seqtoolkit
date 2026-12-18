@@ -1,5 +1,5 @@
 import unittest
-from seqtoolkit import (gc_content, reverse_complement, transcribe, translate,
+from seqtoolkit import (base_counts, gc_content, reverse_complement, transcribe, translate,
                         kmer_counts, parse_fasta, find_motif)
 
 class TestSeqToolkit(unittest.TestCase):
@@ -8,6 +8,14 @@ class TestSeqToolkit(unittest.TestCase):
         self.assertEqual(gc_content("ggcc"), 1.0)
         self.assertEqual(gc_content("ATAT"), 0.0)
         with self.assertRaises(ValueError): gc_content("")
+    def test_base_counts(self):
+        self.assertEqual(base_counts("ATGCAT"), {"A": 2, "T": 2, "G": 1, "C": 1})
+        self.assertEqual(base_counts("AUGC"), {"A": 1, "U": 1, "G": 1, "C": 1})
+        self.assertEqual(base_counts("AAAA"), {"A": 4, "C": 0, "G": 0, "T": 0})
+        self.assertEqual(base_counts(""), {"A": 0, "C": 0, "G": 0, "T": 0})
+        self.assertEqual(base_counts("atgc"), {"A": 1, "C": 1, "G": 1, "T": 1})
+        self.assertEqual(base_counts("ATGN"), {"A": 1, "C": 0, "G": 1, "T": 1, "N": 1})
+        with self.assertRaises(ValueError): base_counts("ATX")
     def test_reverse_complement(self):
         self.assertEqual(reverse_complement("ATGC"), "GCAT")
         self.assertEqual(reverse_complement("aaat"), "ATTT")
