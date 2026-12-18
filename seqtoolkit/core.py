@@ -35,6 +35,34 @@ def gc_content(seq):
         raise ValueError("empty sequence")
     return (s.count("G") + s.count("C")) / len(s)
 
+def base_counts(seq):
+    """Return how many times each base appears in a sequence.
+
+    DNA sequences report A, T, G and C; RNA sequences (those containing U)
+    report A, U, G and C instead. Bases that do not appear are reported
+    with count 0, an empty sequence returns all-zero counts, and N
+    (unknown base) is counted when present. A sequence containing both
+    T and U raises ValueError, as does anything else outside these bases.
+
+    >>> base_counts("ATGCAT")
+    {'A': 2, 'C': 1, 'G': 1, 'T': 2}
+    >>> base_counts("AUGC")
+    {'A': 1, 'C': 1, 'G': 1, 'U': 1}
+    >>> base_counts("")
+    {'A': 0, 'C': 0, 'G': 0, 'T': 0}
+    """
+    s = _clean(seq)
+    invalid = sorted(set(s) - set("ACGTUN"))
+    if invalid:
+        raise ValueError(f"invalid base(s): {', '.join(invalid)}")
+    if "T" in s and "U" in s:
+        raise ValueError("sequence mixes DNA T and RNA U")
+    bases = "ACGU" if "U" in s else "ACGT"
+    counts = {b: s.count(b) for b in bases}
+    if "N" in s:
+        counts["N"] = s.count("N")
+    return counts
+
 def reverse_complement(seq):
     """Return the reverse complement of a DNA sequence.
 
