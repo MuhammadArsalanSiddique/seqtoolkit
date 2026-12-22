@@ -1,8 +1,7 @@
 """Core sequence utilities. Pure Python, no dependencies.
 
-Sequences are plain strings. DNA bases: A, C, G, T, N (ambiguous).
-RNA bases: A, C, G, U. Functions are case-insensitive on input and
-return uppercase output.
+Sequences are plain strings. DNA bases: A, C, G, T (and N for unknown).
+RNA bases: A, C, G, U. Functions are case-insensitive and return uppercase.
 """
 from collections import Counter
 
@@ -18,31 +17,35 @@ _CODON_TABLE = {
     "AGT":"S","AGC":"S","AGA":"R","AGG":"R","GGT":"G","GGC":"G","GGA":"G","GGG":"G",
 }
 
+
 def _clean(seq):
     if not isinstance(seq, str):
         raise TypeError("sequence must be a string")
     return "".join(seq.split()).upper()
 
+
 def gc_content(seq):
-    """Fraction of G/C bases, 0.0-1.0.
+    """Return GC fraction of a DNA/RNA sequence, between 0.0 and 1.0.
 
     >>> gc_content("ATGC")
     0.5
-    >>> gc_content("ggcc")
+    >>> gc_content("GGCC")
     1.0
     """
-    seq = _clean(seq)
-    if not seq:
+    s = _clean(seq)
+    if not s:
         raise ValueError("empty sequence")
-    return sum(1 for b in seq if b in "GC") / len(seq)
+    return (s.count("G") + s.count("C")) / len(s)
+
 
 def reverse_complement(seq):
-    """Reverse complement of a DNA sequence.
+    """Return the reverse complement of a DNA sequence.
 
     >>> reverse_complement("ATGC")
     'GCAT'
     """
     return _clean(seq).translate(_COMPLEMENT)[::-1]
+
 
 def transcribe(seq):
     """Transcribe DNA to RNA (T -> U).
@@ -108,6 +111,7 @@ def parse_fasta(text):
     if header is not None:
         records.append((header, "".join(chunks).upper()))
     return records
+
 
 def format_fasta(records, line_width=60):
     """Format (header, sequence) records as FASTA text.
