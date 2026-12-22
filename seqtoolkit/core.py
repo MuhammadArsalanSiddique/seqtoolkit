@@ -1,7 +1,8 @@
 """Core sequence utilities. Pure Python, no dependencies.
 
-Sequences are plain strings. DNA bases: A, C, G, T (and N for unknown).
-RNA bases: A, C, G, U. Functions are case-insensitive and return uppercase.
+Sequences are plain strings. DNA bases: A, C, G, T, N (ambiguous).
+RNA bases: A, C, G, U. Functions are case-insensitive on input and
+return uppercase output.
 """
 from collections import Counter
 
@@ -23,20 +24,20 @@ def _clean(seq):
     return "".join(seq.split()).upper()
 
 def gc_content(seq):
-    """Return GC fraction of a DNA/RNA sequence, between 0.0 and 1.0.
+    """Fraction of G/C bases, 0.0-1.0.
 
     >>> gc_content("ATGC")
     0.5
-    >>> gc_content("GGCC")
+    >>> gc_content("ggcc")
     1.0
     """
-    s = _clean(seq)
-    if not s:
+    seq = _clean(seq)
+    if not seq:
         raise ValueError("empty sequence")
-    return (s.count("G") + s.count("C")) / len(s)
+    return sum(1 for b in seq if b in "GC") / len(seq)
 
 def reverse_complement(seq):
-    """Return the reverse complement of a DNA sequence.
+    """Reverse complement of a DNA sequence.
 
     >>> reverse_complement("ATGC")
     'GCAT'
@@ -44,57 +45,65 @@ def reverse_complement(seq):
     return _clean(seq).translate(_COMPLEMENT)[::-1]
 
 def transcribe(seq):
-    """Transcribe a DNA sequence to RNA (T becomes U).
+    """Transcribe DNA to RNA (T -> U).
 
     >>> transcribe("ATGC")
     'AUGC'
     """
     return _clean(seq).replace("T", "U")
 
-def translate(seq, stop_at_stop=False):
-    """Translate a DNA sequence into a protein sequence.
 
-    Uses the standard genetic code. Stop codons are shown as '*', unknown
-    codons as 'X'. Incomplete trailing codons are ignored. If
-    stop_at_stop is True, translation stops at the first stop codon.
+def translate(seq, stop_at_stop=False):
+    """Translate a DNA coding sequence to protein (standard genetic code).
+
+    Incomplete trailing codons are ignored. Stop codons are shown as '*'
+    unless stop_at_stop is True, in which case translation ends there.
 
     >>> translate("ATGGCTTAA")
     'MA*'
     >>> translate("ATGGCTTAA", stop_at_stop=True)
     'MA'
     """
-    s = _clean(seq)
-    protein = "".join(_CODON_TABLE.get(s[i:i+3], "X")
-                      for i in range(0, len(s) - len(s) % 3, 3))
-    if stop_at_stop:
-        return protein.split("*", 1)[0]
-    return protein
+    s = _clean(seq).replace("U", "T")
+    protein = []
+    for i in range(0, len(s) - 2, 3):
+        aa = _CODON_TABLE.get(s[i:i+3], "X")
+        if aa == "*" and stop_at_stop:
+            break
+        protein.append(aa)
+    return "".join(protein)
+
 
 def kmer_counts(seq, k):
-    """Count k-mers of length k in a sequence.
+    """Count overlapping k-mers in a sequence. Returns a dict.
 
-    >>> kmer_counts("ATAT", 2) == {"AT": 2, "TA": 1}
-    True
+    >>> kmer_counts("ATAT", 2)
+    {'AT': 2, 'TA': 1}
     """
+    s = _clean(seq)
     if k <= 0:
         raise ValueError("k must be positive")
-    s = _clean(seq)
+    if k > len(s):
+        return {}
     return dict(Counter(s[i:i+k] for i in range(len(s) - k + 1)))
+
 
 def parse_fasta(text):
     """Parse FASTA text into a list of (header, sequence) tuples.
 
-    >>> parse_fasta(">s1\nATGC\n>s2 desc\nTTAA\n")
-    [('s1', 'ATGC'), ('s2 desc', 'TTAA')]
+    >>> parse_fasta(">seq1\nATGC\n>seq2 desc\nTT\nAA\n")
+    [('seq1', 'ATGC'), ('seq2 desc', 'TTAA')]
     """
     records, header, chunks = [], None, []
     for line in text.splitlines():
         line = line.strip()
+        if not line:
+            continue
         if line.startswith(">"):
             if header is not None:
                 records.append((header, "".join(chunks).upper()))
             header, chunks = line[1:].strip(), []
-        elif line:
+        else:
             chunks.append(line)
     if header is not None:
         records.append((header, "".join(chunks).upper()))
@@ -122,18 +131,16 @@ def format_fasta(records, line_width=60):
                      for i in range(0, len(sequence), line_width))
     return "\n".join(lines) + "\n" if lines else ""
 
-def find_motif(seq, motif):
-    """Return 0-based positions where motif occurs in seq (overlaps included).
 
-    >>> find_motif("ATATAT", "ATA")
+def find_motif(seq, motif):
+    """Return 0-based start positions of motif in seq (overlapping allowed).
+
+    >>> find_motif("ATATAT", "ATAT")
     [0, 2]
     """
     if not motif:
         raise ValueError("motif must not be empty")
     s, m = _clean(seq), _clean(motif)
-    positions = []
-    start = s.find(m)
-    while start != -1:
-        positions.append(start)
-        start = s.find(m, start + 1)
-    return positions
+    if not m:
+        raise ValueError("empty motif")
+    return [i for i in range(len(s) - len(m) + 1) if s.startswith(m, i)]
