@@ -24,7 +24,7 @@ class TestSeqToolkit(unittest.TestCase):
         with self.assertRaises(ValueError): kmer_counts("ATGC", 0)
     def test_fasta(self):
         text = ">seq1\nATGC\n>seq2 desc\nTT\nAA\n"
-        self.assertEqual(parse_fasta(text), [("seq1", "ATGC"), ("seq2 desc", "TTAA")])
+        self.assertEqual(parse_fasta(text), [("seq1","ATGC"),("seq2 desc","TTAA")])
         self.assertEqual(parse_fasta(""), [])
     def test_format_fasta(self):
         self.assertEqual(format_fasta([("s1", "ATGC")]), ">s1\nATGC\n")
