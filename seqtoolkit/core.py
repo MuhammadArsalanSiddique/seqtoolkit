@@ -44,7 +44,7 @@ def reverse_complement(seq):
     return _clean(seq).translate(_COMPLEMENT)[::-1]
 
 def transcribe(seq):
-    """Transcribe DNA to RNA (T -> U).
+    """Transcribe a DNA sequence to RNA (T becomes U).
 
     >>> transcribe("ATGC")
     'AUGC'
@@ -52,66 +52,88 @@ def transcribe(seq):
     return _clean(seq).replace("T", "U")
 
 def translate(seq, stop_at_stop=False):
-    """Translate a DNA coding sequence to protein (standard genetic code).
+    """Translate a DNA sequence into a protein sequence.
 
-    Incomplete trailing codons are ignored. Stop codons are shown as '*'
-    unless stop_at_stop is True, in which case translation ends there.
+    Uses the standard genetic code. Stop codons are shown as '*', unknown
+    codons as 'X'. Incomplete trailing codons are ignored. If
+    stop_at_stop is True, translation stops at the first stop codon.
 
     >>> translate("ATGGCTTAA")
     'MA*'
     >>> translate("ATGGCTTAA", stop_at_stop=True)
     'MA'
     """
-    s = _clean(seq).replace("U", "T")
-    protein = []
-    for i in range(0, len(s) - 2, 3):
-        aa = _CODON_TABLE.get(s[i:i+3], "X")
-        if aa == "*" and stop_at_stop:
-            break
-        protein.append(aa)
-    return "".join(protein)
+    s = _clean(seq)
+    protein = "".join(_CODON_TABLE.get(s[i:i+3], "X")
+                      for i in range(0, len(s) - len(s) % 3, 3))
+    if stop_at_stop:
+        return protein.split("*", 1)[0]
+    return protein
 
 def kmer_counts(seq, k):
-    """Count overlapping k-mers in a sequence. Returns a dict.
+    """Count k-mers of length k in a sequence.
 
-    >>> kmer_counts("ATAT", 2)
-    {'AT': 2, 'TA': 1}
+    >>> kmer_counts("ATAT", 2) == {"AT": 2, "TA": 1}
+    True
     """
-    s = _clean(seq)
     if k <= 0:
         raise ValueError("k must be positive")
-    if k > len(s):
-        return {}
+    s = _clean(seq)
     return dict(Counter(s[i:i+k] for i in range(len(s) - k + 1)))
 
 def parse_fasta(text):
     """Parse FASTA text into a list of (header, sequence) tuples.
 
-    >>> parse_fasta(">seq1\\nATGC\\n>seq2 desc\\nTT\\nAA\\n")
-    [('seq1', 'ATGC'), ('seq2 desc', 'TTAA')]
+    >>> parse_fasta(">s1\nATGC\n>s2 desc\nTTAA\n")
+    [('s1', 'ATGC'), ('s2 desc', 'TTAA')]
     """
     records, header, chunks = [], None, []
     for line in text.splitlines():
         line = line.strip()
-        if not line:
-            continue
         if line.startswith(">"):
             if header is not None:
                 records.append((header, "".join(chunks).upper()))
             header, chunks = line[1:].strip(), []
-        else:
+        elif line:
             chunks.append(line)
     if header is not None:
         records.append((header, "".join(chunks).upper()))
     return records
 
-def find_motif(seq, motif):
-    """Return 0-based start positions of motif in seq (overlapping allowed).
+def format_fasta(records, line_width=60):
+    """Format (header, sequence) records as FASTA text.
 
-    >>> find_motif("ATATAT", "ATAT")
+    Sequences are wrapped at line_width characters per line.
+
+    >>> format_fasta([("s1", "ATGC")])
+    '>s1\nATGC\n'
+    >>> format_fasta([("s1", "ATGCTT")], line_width=4)
+    '>s1\nATGC\nTT\n'
+    >>> format_fasta([])
+    ''
+    """
+    if line_width <= 0:
+        raise ValueError("line_width must be positive")
+    lines = []
+    for header, sequence in records:
+        lines.append(f">{header}")
+        sequence = _clean(sequence)
+        lines.extend(sequence[i:i + line_width]
+                     for i in range(0, len(sequence), line_width))
+    return "\n".join(lines) + "\n" if lines else ""
+
+def find_motif(seq, motif):
+    """Return 0-based positions where motif occurs in seq (overlaps included).
+
+    >>> find_motif("ATATAT", "ATA")
     [0, 2]
     """
+    if not motif:
+        raise ValueError("motif must not be empty")
     s, m = _clean(seq), _clean(motif)
-    if not m:
-        raise ValueError("empty motif")
-    return [i for i in range(len(s) - len(m) + 1) if s.startswith(m, i)]
+    positions = []
+    start = s.find(m)
+    while start != -1:
+        positions.append(start)
+        start = s.find(m, start + 1)
+    return positions
