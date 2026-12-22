@@ -37,14 +37,14 @@ cd seqtoolkit && pip install .
 ```python
 from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, format_fasta, find_motif
 
-gc_content("ATGC")               # 0.5
-reverse_complement("ATGC")       # 'GCAT'
-transcribe("ATGC")               # 'AUGC'
-translate("ATGGCTTAA")           # 'MA*'
-kmer_counts("ATAT", 2)           # {'AT': 2, 'TA': 1}
+gc_content("ATGC") # 0.5
+reverse_complement("ATGC") # 'GCAT'
+transcribe("ATGC") # 'AUGC'
+translate("ATGGCTTAA") # 'MA*'
+kmer_counts("ATAT", 2) # {'AT': 2, 'TA': 1}
 parse_fasta(">s1\nATGC\n")        # [('s1', 'ATGC')]
 format_fasta([("s1", "ATGC")])    # '>s1\nATGC\n'
-find_motif("ATATAT", "ATAT")      # [0, 2]
+find_motif("ATATAT", "ATAT") # [0, 2]
 ```
 
 ## Run the tests
