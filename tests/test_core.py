@@ -21,10 +21,10 @@ class TestSeqToolkit(unittest.TestCase):
     def test_kmers(self):
         self.assertEqual(kmer_counts("ATAT", 2), {"AT": 2, "TA": 1})
         self.assertEqual(kmer_counts("AT", 5), {})
-        with self.assertRaises(ValueError): kmer_counts("AT", 0)
+        with self.assertRaises(ValueError): kmer_counts("ATGC", 0)
     def test_fasta(self):
-        records = parse_fasta(">s1\nATGC\n>s2 desc\nTTAA\n")
-        self.assertEqual(records, [("s1", "ATGC"), ("s2 desc", "TTAA")])
+        text = ">seq1\nATGC\n>seq2 desc\nTT\nAA\n"
+        self.assertEqual(parse_fasta(text), [("seq1", "ATGC"), ("seq2 desc", "TTAA")])
         self.assertEqual(parse_fasta(""), [])
     def test_format_fasta(self):
         self.assertEqual(format_fasta([("s1", "ATGC")]), ">s1\nATGC\n")
@@ -36,7 +36,7 @@ class TestSeqToolkit(unittest.TestCase):
         with self.assertRaises(ValueError): format_fasta(records, line_width=0)
         with self.assertRaises(ValueError): format_fasta(records, line_width=-1)
     def test_motif(self):
-        self.assertEqual(find_motif("ATATAT", "ATA"), [0, 2])
+        self.assertEqual(find_motif("ATATAT", "ATAT"), [0, 2])
         self.assertEqual(find_motif("ATGC", "TT"), [])
         with self.assertRaises(ValueError): find_motif("ATGC", "")
 
