@@ -87,7 +87,7 @@ def kmer_counts(seq, k):
 def parse_fasta(text):
     """Parse FASTA text into a list of (header, sequence) tuples.
 
-    >>> parse_fasta(">seq1\nATGC\n>seq2 desc\nTT\nAA\n")
+    >>> parse_fasta(">seq1\\nATGC\\n>seq2 desc\\nTT\\nAA\\n")
     [('seq1', 'ATGC'), ('seq2 desc', 'TTAA')]
     """
     records, header, chunks = [], None, []
