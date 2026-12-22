@@ -17,12 +17,10 @@ _CODON_TABLE = {
     "AGT":"S","AGC":"S","AGA":"R","AGG":"R","GGT":"G","GGC":"G","GGA":"G","GGG":"G",
 }
 
-
 def _clean(seq):
     if not isinstance(seq, str):
         raise TypeError("sequence must be a string")
     return "".join(seq.split()).upper()
-
 
 def gc_content(seq):
     """Return GC fraction of a DNA/RNA sequence, between 0.0 and 1.0.
@@ -37,7 +35,6 @@ def gc_content(seq):
         raise ValueError("empty sequence")
     return (s.count("G") + s.count("C")) / len(s)
 
-
 def reverse_complement(seq):
     """Return the reverse complement of a DNA sequence.
 
@@ -46,7 +43,6 @@ def reverse_complement(seq):
     """
     return _clean(seq).translate(_COMPLEMENT)[::-1]
 
-
 def transcribe(seq):
     """Transcribe DNA to RNA (T -> U).
 
@@ -54,7 +50,6 @@ def transcribe(seq):
     'AUGC'
     """
     return _clean(seq).replace("T", "U")
-
 
 def translate(seq, stop_at_stop=False):
     """Translate a DNA coding sequence to protein (standard genetic code).
@@ -76,7 +71,6 @@ def translate(seq, stop_at_stop=False):
         protein.append(aa)
     return "".join(protein)
 
-
 def kmer_counts(seq, k):
     """Count overlapping k-mers in a sequence. Returns a dict.
 
@@ -89,7 +83,6 @@ def kmer_counts(seq, k):
     if k > len(s):
         return {}
     return dict(Counter(s[i:i+k] for i in range(len(s) - k + 1)))
-
 
 def parse_fasta(text):
     """Parse FASTA text into a list of (header, sequence) tuples.
@@ -112,7 +105,6 @@ def parse_fasta(text):
         records.append((header, "".join(chunks).upper()))
     return records
 
-
 def format_fasta(records, line_width=60):
     """Format (header, sequence) records as FASTA text.
 
@@ -134,7 +126,6 @@ def format_fasta(records, line_width=60):
         lines.extend(sequence[i:i + line_width]
                      for i in range(0, len(sequence), line_width))
     return "\n".join(lines) + "\n" if lines else ""
-
 
 def find_motif(seq, motif):
     """Return 0-based start positions of motif in seq (overlapping allowed).
