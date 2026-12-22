@@ -1,6 +1,6 @@
 import unittest
 from seqtoolkit import (gc_content, reverse_complement, transcribe, translate,
-                        kmer_counts, parse_fasta, find_motif)
+                        kmer_counts, parse_fasta, format_fasta, find_motif)
 
 class TestSeqToolkit(unittest.TestCase):
     def test_gc(self):
@@ -26,6 +26,15 @@ class TestSeqToolkit(unittest.TestCase):
         text = ">seq1\nATGC\n>seq2 desc\nTT\nAA\n"
         self.assertEqual(parse_fasta(text), [("seq1","ATGC"),("seq2 desc","TTAA")])
         self.assertEqual(parse_fasta(""), [])
+    def test_format_fasta(self):
+        self.assertEqual(format_fasta([("s1", "ATGC")]), ">s1\nATGC\n")
+        self.assertEqual(format_fasta([("s1", "ATGCTT")], line_width=4),
+                         ">s1\nATGC\nTT\n")
+        records = [("seq1", "ATGC"), ("seq2 desc", "TTAA")]
+        self.assertEqual(parse_fasta(format_fasta(records)), records)
+        self.assertEqual(format_fasta([]), "")
+        with self.assertRaises(ValueError): format_fasta(records, line_width=0)
+        with self.assertRaises(ValueError): format_fasta(records, line_width=-1)
     def test_motif(self):
         self.assertEqual(find_motif("ATATAT", "ATAT"), [0, 2])
         self.assertEqual(find_motif("ATGC", "TT"), [])
