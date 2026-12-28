@@ -1,6 +1,6 @@
 import unittest
 from seqtoolkit import (gc_content, reverse_complement, transcribe, translate,
-                        kmer_counts, parse_fasta, find_motif)
+                        kmer_counts, parse_fasta, find_motif, hamming_distance)
 
 class TestSeqToolkit(unittest.TestCase):
     def test_gc(self):
@@ -30,6 +30,12 @@ class TestSeqToolkit(unittest.TestCase):
         self.assertEqual(find_motif("ATATAT", "ATAT"), [0, 2])
         self.assertEqual(find_motif("ATGC", "TT"), [])
         with self.assertRaises(ValueError): find_motif("ATGC", "")
+    def test_hamming_distance(self):
+        self.assertEqual(hamming_distance("ACGT", "ACGT"), 0)
+        self.assertEqual(hamming_distance("ACGT", "AGGT"), 1)
+        self.assertEqual(hamming_distance("AAAA", "TTTT"), 4)
+        self.assertEqual(hamming_distance("ACGT", "acgt"), 0)
+        with self.assertRaises(ValueError): hamming_distance("ACG", "ACGT")
 
 if __name__ == "__main__":
     unittest.main()
