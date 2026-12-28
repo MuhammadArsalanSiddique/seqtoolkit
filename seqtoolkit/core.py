@@ -105,12 +105,36 @@ def parse_fasta(text):
         records.append((header, "".join(chunks).upper()))
     return records
 
+def format_fasta(records, line_width=60):
+    """Format (header, sequence) records as FASTA text.
+
+    Sequences are wrapped at line_width characters per line.
+
+    >>> format_fasta([("s1", "ATGC")])
+    '>s1\nATGC\n'
+    >>> format_fasta([("s1", "ATGCTT")], line_width=4)
+    '>s1\nATGC\nTT\n'
+    >>> format_fasta([])
+    ''
+    """
+    if line_width <= 0:
+        raise ValueError("line_width must be positive")
+    lines = []
+    for header, sequence in records:
+        lines.append(f">{header}")
+        sequence = _clean(sequence)
+        lines.extend(sequence[i:i + line_width]
+                     for i in range(0, len(sequence), line_width))
+    return "\n".join(lines) + "\n" if lines else ""
+
 def find_motif(seq, motif):
     """Return 0-based start positions of motif in seq (overlapping allowed).
 
     >>> find_motif("ATATAT", "ATAT")
     [0, 2]
     """
+    if not motif:
+        raise ValueError("motif must not be empty")
     s, m = _clean(seq), _clean(motif)
     if not m:
         raise ValueError("empty motif")

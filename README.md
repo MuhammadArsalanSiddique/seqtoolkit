@@ -20,7 +20,9 @@ nothing beyond Python 3.9+.
 - **Translation** — `translate(seq)` using the standard codon table
 - **K-mer counting** — `kmer_counts(seq, k)`
 - **FASTA parsing** — `parse_fasta(text)`
+- **FASTA formatting** — `format_fasta(records, line_width=60)`
 - **Motif search** — `find_motif(seq, motif)`, including overlapping matches
+-  **Hamming distance** - `hamming_distance(seq1, seq2)`
 
 ## Install
 
@@ -34,7 +36,7 @@ cd seqtoolkit && pip install .
 ## Quick start: DNA/RNA sequence analysis in Python
 
 ```python
-from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, find_motif, hamming_distance
+from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, format_fasta, find_motif,, hamming_distance
 
 gc_content("ATGC")                 # 0.5
 reverse_complement("ATGC")         # 'GCAT'
@@ -42,6 +44,7 @@ transcribe("ATGC")                 # 'AUGC'
 translate("ATGGCTTAA")             # 'MA*'
 kmer_counts("ATAT", 2)             # {'AT': 2, 'TA': 1}
 parse_fasta(">s1\nATGC\n")        # [('s1', 'ATGC')]
+format_fasta([("s1", "ATGC")])    # '>s1\nATGC\n'
 find_motif("ATATAT", "ATAT")       # [0, 2]
 hamming_distance("ACGT", "AGGT")  # 1
 ```
