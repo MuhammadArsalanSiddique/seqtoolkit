@@ -15,6 +15,7 @@ nothing beyond Python 3.9+.
 ## Features
 
 - **GC content** — `gc_content(seq)`
+- **Base counts** — `base_counts(seq)` (nucleotide composition for DNA or RNA)
 - **Reverse complement** — `reverse_complement(seq)` (DNA and RNA)
 - **Transcription** — `transcribe(seq)` (DNA to RNA)
 - **Translation** — `translate(seq)` using the standard codon table
@@ -36,8 +37,10 @@ cd seqtoolkit && pip install .
 ## Quick start: DNA/RNA sequence analysis in Python
 
 ```python
-from seqtoolkit import gc_content, reverse_complement, transcribe, translate, kmer_counts, parse_fasta, format_fasta, find_motif,, hamming_distance
+from seqtoolkit import (base_counts, gc_content, reverse_complement, transcribe, translate,
+                        kmer_counts, parse_fasta, format_fasta, find_motif, hamming_distance)
 
+base_counts("ATGCAT")            # {'A': 2, 'C': 1, 'G': 1, 'T': 2}
 gc_content("ATGC")                 # 0.5
 reverse_complement("ATGC")         # 'GCAT'
 transcribe("ATGC")                 # 'AUGC'
