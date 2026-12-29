@@ -155,3 +155,51 @@ def hamming_distance(seq1, seq2):
     if len(s1) != len(s2):
         raise ValueError("sequences must have the same length")
     return sum(1 for a, b in zip(s1, s2) if a != b)
+
+_STOP_CODONS = {"TAA", "TAG", "TGA"}
+
+def find_orfs(seq, min_length=0):
+    """Find open reading frames (ORFs) on the forward strand of a DNA sequence.
+
+    An ORF starts with the start codon ATG and ends at the first in-frame
+    stop codon (TAA, TAG or TGA). Every ATG is reported, so nested ORFs
+    that share a stop codon, and overlapping ORFs in different reading
+    frames, all appear in the result.
+
+    Returns a list of (start, end, sequence) tuples, in order of start
+    position. ``start`` is the 0-based position of the ATG (as in
+    find_motif) and ``end`` is the position just past the stop codon, so
+    ``seq[start:end]`` is the ORF sequence. The sequence is uppercase and
+    includes both the start and stop codons.
+
+    ``min_length`` is the minimum ORF length in nucleotides, counting the
+    start and stop codons; shorter ORFs are omitted. The default of 0
+    keeps every complete ORF (the shortest possible is 6: ATG + stop).
+
+    Sequences with no complete ORF return an empty list. Like the other
+    functions in this module, bases are not validated: characters other
+    than A, C, G and T simply never form a start or stop codon.
+
+    >>> find_orfs("CCATGGCTTAAGG")
+    [(2, 11, 'ATGGCTTAA')]
+    >>> find_orfs("ATGTAAATGTAG")
+    [(0, 6, 'ATGTAA'), (6, 12, 'ATGTAG')]
+    >>> find_orfs("ATGGCTTAA", min_length=12)
+    []
+    >>> find_orfs("ATGGCT")
+    []
+    """
+    if min_length < 0:
+        raise ValueError("min_length must not be negative")
+    s = _clean(seq)
+    orfs = []
+    for start in range(len(s) - 2):
+        if s[start:start + 3] != "ATG":
+            continue
+        for pos in range(start + 3, len(s) - 2, 3):
+            if s[pos:pos + 3] in _STOP_CODONS:
+                end = pos + 3
+                if end - start >= min_length:
+                    orfs.append((start, end, s[start:end]))
+                break
+    return orfs
